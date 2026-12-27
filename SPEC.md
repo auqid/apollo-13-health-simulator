@@ -6,19 +6,34 @@ All model numbers below are **game approximations** tuned to point in the right 
 
 ---
 
-## 1. Session flow (about 10 minutes)
+## 1. Session flow
 
 ```
-Intro card -> E1 Explosion -> poll -> timeskip -> E2 Return burn -> poll -> timeskip
--> E3 CO2 crisis -> poll -> timeskip -> E4 Cold coast -> poll -> timeskip
--> E5 Wake up Odyssey -> poll -> reentry sequence -> splashdown -> scorecard
+Begin mission → E1 explosion → vote → power Aquarius → coast
+→ E2 return burn → vote → throttle exercise → coast
+→ E3 CO2 crisis → vote → assemble the mailbox → coast
+→ E4 cold coast → vote → coast with manual correction
+→ E5 wake Odyssey → vote → balance entry circuits
+→ jettison Aquarius → steer entry → blackout → splashdown → debrief
 ```
 
-Each event follows the same pattern:
+The mission clock pauses for decisions and crew tasks. A or B, or a click, selects a plan.
+In presenter mode each vote leads directly to its consequences. On a coast, the mission clock
+advances at about two GET hours per second between captions. The map and pause controls freeze
+the clock and radio. The N shortcut preserves the manual correction on the fourth coast.
 
-1. **Cutscene** (20–45 s): NASA photos with a slow pan and zoom, real mission audio, and short captions. The 3D cabin is visible behind or between photos.
-2. **Poll card**: a full-screen question with options A and B, each with a one-line consequence hint. The presenter runs the chat poll and presses A or B.
-3. **Timeskip**: the mission clock fast-forwards at about 2 GET hours per real second while the vitals and effects change live. Timed captions appear during the skip.
+### Hands-on play
+
+Crew challenge links the six tasks directly. Flight training lets players replay one at a time.
+Each task scores up to 100. A breaker trip or an incorrect filter part costs ten points.
+The two 14-second burn exercises measure time within tolerance and cutoff error. The return
+burn compresses the original profile. The final 18-second bank exercise awards 65 points for
+time on course and 35 for final accuracy. A skipped task adds zero. The best run and individual
+records are saved on the player's device. See [the controls](README.md#play).
+
+Circuit loads, simulated drift, roll response, the 5 km recovery zone and entry readouts are
+illustrative. Flight scores are independent of crew health. The five strategic decisions remain
+the inputs to the historical comparison. Presenter mode and autoplay omit the exercises.
 
 ### Presentation rules
 - **One caption at a time.** Cutscene subtitles, timeskip captions and the fever line all go through one caption line, so a new caption replaces the last. Captions clear at every phase change. Presenter notices (paused, muted, alarm silenced, restart) sit at the top centre instead.
@@ -30,8 +45,11 @@ Each event follows the same pattern:
 - **Raised captions:** a caption the game raises on its own ("Haise is running a fever.") holds the screen for its 4 seconds even over subtitles, and a clip's subtitles stop once its last line is over.
 - **Quindar tones** (2525 Hz to open, 2475 Hz to close, 250 ms each, the beeps that bracketed Mission Control's transmissions) play when a poll opens and when a vote locks in.
 
-### Intro card (14 s)
-A cold open: the headline is Lovell's "Houston, we've had a problem." and his voice plays it one second in (`houston_problem.mp3`). Below it, the crew photo and "April 13, 1970. Apollo 13 is about 330,000 km from Earth, two days into a smooth flight to the Moon.", then how to vote. The mission clock starts at GET 55:52 with calm vitals. The full exchange plays in context in E1. (The film's "Houston, we have a problem" is a misquote and film audio is not allowed.)
+### Title and briefing
+
+The interactive title waits for the player. The opening radio call is replayable, and the crew
+portrait appears in Mission briefing. Autoplay starts after the original 14-second introduction.
+Explore 3D uses the flight model with an orbit camera and a removable Sector 4 panel.
 
 ---
 
@@ -63,11 +81,11 @@ Each option carries an `effects` object in `events.json`. The option marked hist
   - At 085:51:21, CAPCOM Jack Lousma: "Gee whiz. You got up kind of early, didn't you?" Lovell, at 085:51:28: "It's cold back there in the Command Module."
 
 ### E3: The CO2 crisis (GET 88.0, CO2 at about 8 mmHg, alarm on)
-- **Cutscene:** the CO2 caution light, Joe Kerwin reading up the adapter procedure from about 90:22, and the NASA photo of the finished adapter. Parts: two lithium hydroxide canisters, gray tape, bags from two cooling garments, an LM cue card, suit hoses and a sock.
+- **Cutscene:** the CO2 caution light, Joe Kerwin reading up the adapter procedure from about 90:22, and the NASA photo of the finished adapter. Parts: two lithium hydroxide canisters, gray tape, bags from two cooling garments, an LM cue card, suit hoses and a piece of towel.
 - **Poll:** "CO2 is building up. Houston's fix isn't fully tested yet."
   - **A. Wait for Houston** (historical). Good: a tested design that seals well. Cost: CO2 climbs higher while we wait. CO2 peaks at about 15 mmHg, then falls to about 1.5 within 2 hours. Do not show a GET for the CO2 peak on screen.
   - **B. Build it now.** Good: CO2 stops rising sooner. Cost: a tired crew and a leaky seal. CO2 peaks at about 10 mmHg, then settles at about 2.5 because the improvised seal leaks a little. Crew fatigue +0.15. Do not show a GET for the CO2 peak on screen.
-- **Optional mini-game** (only if ahead of schedule): the player drags the real parts onto the adapter (two lithium hydroxide canisters, gray tape, bags from two cooling garments, an LM cue card, suit hoses and a sock). CO2 keeps rising while they work.
+- **Assembly exercise.** Fit one canister, bridge, bypass plug, bag, tape and suit hose on the virtual workbench. The crew uses a piece of towel for the plug. Houston initially suggested a sock.
 - **Timeskip to GET 96.0.** At 091:10:26, Swigert: "Okay. Our do-it-yourself lithium hydroxide canister change is complete." (the first adapter; the Flight Journal confirms Swigert, not Haise). The caption says this is what happened in 1970, so it holds on the "build it now" path too. Do not show a GET for the CO2 peak.
   - At 092:00:12, Swigert, copying a long switch list from Joe Kerwin: "Oh, that's right. Oh, I knew that. I'm not thinking too well."
 
@@ -218,7 +236,7 @@ Benchmark sources:
 | Key | Action |
 |---|---|
 | Space or → | Advance, skip the current cutscene, or reveal the next scorecard row. During a timeskip it pauses, and while paused it carries on |
-| P | Pause or resume everything: cutscene, mission audio, clock and cards. A notice says how to carry on |
+| P / Esc | Pause or resume everything including the cutscene, mission audio, clock and cards. A notice says how to carry on |
 | Enter | Reveal every scorecard row |
 | A / B | Choose a poll option |
 | 1 / 2 / 3 | Focus Lovell / Swigert / Haise |
@@ -233,6 +251,7 @@ Development flags go after `--` on the command line:
 
 | Flag | Effect |
 |---|---|
+| `--presenter` | Skip all six interactive crew tasks |
 | `--jump=e3_poll` | Start at a session state (any id from the debug panel's Session buttons) |
 | `--preview=explosion` | Loop one exterior shot: exterior, explosion, lifeboat, burn, sm_jettison, lm_jettison, plasma, parachute, splash, map |
 | `--autoplay` or `--autoplay=abaab` | Vote by itself (the 1970 calls, or the given picks) and reveal the scorecard, for recording a backup video |
@@ -257,9 +276,9 @@ The cabin is 1970 hardware; the HUD is today's sensors looking at it. The contra
 ### Cabin build notes
 - Once the CO2 adapter is built (the CO2 peak of the chosen option, GET 91.5 on the 1970 path), the "mail box" hangs on the right wall beside the CO2 panel, in view of E3's camera: an Odyssey canister with its perforated face, gray tape across it, a plastic bag and the suit hose, as in NASA photo AS13-62-8929.
 - Use low-poly geometry: boxes and extrusions for the front panel, side panels and overhead.
-- Draw panel details as simple textures (gauge faces, rows of toggle switches) instead of modelling them.
+- Combine printed panel textures with raised switches, guards, glass, hardware and moving needles.
 - Place a textured sphere outside the windows for Earth or the Moon.
-- Use a fixed first-person camera with a gentle zero-g idle drift. Set 2–3 camera presets per event (front windows, the CO2 panel, the overhead).
+- Use a first-person camera with drag, zoom and gentle zero-g idle drift. Set 2–3 camera presets per event (front windows, the CO2 panel, the overhead).
 - Add a few slowly tumbling loose objects (a checklist, a bag, a hose) to sell weightlessness cheaply.
 
 ---
@@ -291,7 +310,7 @@ Trim clips to 10–30 s and normalize the volume (Audacity is fine).
 
 ---
 
-## 10. Build order (5 days)
+## 10. Original five-day build plan (archived)
 
 **Day 1, model and HUD.** Create the Godot project and folder structure from CLAUDE.md. Create `events.json`, `tuning.gd` and `history.gd` from this spec. Implement `sim/sim_model.gd` with tests in `tests/run_tests.gd` (CO2 peaks, Haise's fever logic, SpO2 always 95–99, every option combination reaching splashdown). Build the HUD and the debug panel with timeskip working on a blank background. *A second person collects and trims the assets.*
 

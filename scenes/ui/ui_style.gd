@@ -2,20 +2,21 @@ extends RefCounted
 ## Visual style shared by the on-screen UI (SPEC.md section 8): palette, fonts, sizes and spacing
 ## at the 1920x1080 base resolution, plus how mission times are written.
 
+const ORANGE := Color("#ff7846")
 const PANEL_GREY := Color("#5E6560")
-const INSTRUMENT_BLACK := Color("#1A1D1C")
-const PLACARD_WHITE := Color("#ECE9E1")
-const CAUTION_AMBER := Color("#E2A33B")
+const INSTRUMENT_BLACK := Color("#0b111b")
+const PLACARD_WHITE := Color("#f5f4ef")
+const CAUTION_AMBER := Color("#ffb456")
 const WARNING_RED := Color("#C4372C")
-const SENSOR_TEAL := Color("#8CCFC1")
+const SENSOR_TEAL := Color("#85dfcf")
 const COLD_TINT := Color("#9DB8D9")
 ## Plain dark background until the 3D cabin exists.
-const BACKDROP := Color("#0E1110")
+const BACKDROP := Color("#070a0f")
 
-const TEXT_DIM := Color(PLACARD_WHITE, 0.62)
+const TEXT_DIM := Color("#acbbc5")
 const TEXT_FAINT := Color(PLACARD_WHITE, 0.42)
 const PANEL_FILL := Color(INSTRUMENT_BLACK, 0.86)
-const PANEL_LINE := Color(SENSOR_TEAL, 0.32)
+const PANEL_LINE := Color("#394551")
 const FOCUS_FILL := Color(SENSOR_TEAL, 0.10)
 const BAR_TRACK := Color(PLACARD_WHITE, 0.12)
 
@@ -98,20 +99,20 @@ const CAPTION_OUTLINE_SIZE := 8
 const CAPTION_OUTLINE := Color(0.0, 0.0, 0.0, 0.85)
 const FADE_S := 0.4
 ## Subtitles and story captions: one line of text at a time, in a dark box at the bottom.
-const SIZE_SUBTITLE := 36
-const CAPTION_MAX_WIDTH := 1400
+const SIZE_SUBTITLE := 32
+const CAPTION_MAX_WIDTH := 1080
 const CAPTION_WRAP_SLACK := 4
 const CAPTION_PADDING_H := 22
 const CAPTION_PADDING_V := 10
 const CAPTION_BOX := Color(0.0, 0.0, 0.0, 0.62)
 ## The speaker's name at the start of a subtitle is drawn in this colour.
-const CAPTION_SPEAKER := Color(PLACARD_WHITE, 0.6)
+const CAPTION_SPEAKER := SENSOR_TEAL
 ## The speaker's photo beside a subtitle (4:5). With the padding it fits inside the cinematic bar.
 const CAPTION_FACE_SIZE := Vector2(72, 90)
 const CAPTION_FACE_GAP := 16
 ## Distance from the bottom of the screen to the caption box, inside the bar or as a lower third.
-const CAPTION_BOTTOM_IN_BAR := 18
-const CAPTION_BOTTOM_LOWER_THIRD := 64
+const CAPTION_BOTTOM_IN_BAR := 17
+const CAPTION_BOTTOM_LOWER_THIRD := 42
 const CAPTION_FADE_S := 0.3
 ## Cinematic bars during cutscenes, the mission map and the reentry.
 const LETTERBOX_HEIGHT := 128

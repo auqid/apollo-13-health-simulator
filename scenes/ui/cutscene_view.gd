@@ -20,6 +20,7 @@ var _photo: TextureRect
 var _curtain: ColorRect
 var _top_bar: ColorRect
 var _bottom_bar: ColorRect
+var _counter: Label
 var _chapter: Label
 var _clock: Label
 var _caption_area: MarginContainer
@@ -139,7 +140,9 @@ func set_letterbox(on: bool) -> void:
 
 ## The chapter shown in the top bar, such as "1 of 5 · Explosion and lifeboat".
 func set_chapter(text: String) -> void:
-	_chapter.text = text
+	var parts := text.split(" · ",true,1)
+	_counter.text = parts[0].replace(" of ","  /  ") if parts.size() == 2 else "13"
+	_chapter.text = parts[-1].trim_prefix("Next: ").to_upper()
 
 
 ## During the reentry the top bar also shows the focused crew member's heart rate.
@@ -185,6 +188,7 @@ func _set_bars(amount: float) -> void:
 	var height: float = UiStyle.LETTERBOX_HEIGHT * amount
 	_top_bar.offset_bottom = height
 	_bottom_bar.offset_top = -height
+	_counter.modulate.a = amount
 	_chapter.modulate.a = amount
 	_clock.modulate.a = amount
 	var bottom: float = lerpf(UiStyle.CAPTION_BOTTOM_LOWER_THIRD, UiStyle.CAPTION_BOTTOM_IN_BAR, amount)
@@ -197,7 +201,7 @@ func _update_clock() -> void:
 	if host == null or host.get("state") == null:
 		return
 	var state: SimState = host.get("state")
-	var line: String = "GET %s" % UiStyle.format_get(state.time.current_get)
+	var line: String = "GET    %s" % UiStyle.format_get(state.time.current_get)
 	if _heart_rate_shown:
 		var crew_id: String = str(host.get("focused_crew"))
 		var member: SimState.CrewMember = state.crew[crew_id]
@@ -206,7 +210,7 @@ func _update_clock() -> void:
 
 
 func _set_caption_text(text: String) -> void:
-	var font: Font = UiStyle.font(UiStyle.FONT_CAPTION)
+	var font: Font = UiStyle.font(UiStyle.FONT_HUD_LIGHT)
 	var measured: Vector2 = font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_CENTER,
 		UiStyle.CAPTION_MAX_WIDTH, UiStyle.SIZE_SUBTITLE)
 	_caption.custom_minimum_size.x = minf(ceilf(measured.x) + UiStyle.CAPTION_WRAP_SLACK, UiStyle.CAPTION_MAX_WIDTH)
@@ -302,7 +306,12 @@ func _build() -> void:
 	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var line := HBoxContainer.new()
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_chapter = UiStyle.label("", UiStyle.FONT_TITLE, UiStyle.SIZE_CHAPTER, UiStyle.TEXT_DIM)
+	_counter = UiStyle.label("",UiStyle.FONT_HUD_STRONG,25,UiStyle.ORANGE,true)
+	_counter.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_counter.custom_minimum_size.x = 102
+	line.add_child(_counter)
+	_chapter = UiStyle.label("", UiStyle.FONT_HUD_STRONG, 25, UiStyle.PLACARD_WHITE)
+	_chapter.add_theme_font_override("font",preload("res://scenes/ui/flight_ui.gd").typeface(UiStyle.FONT_HUD_STRONG,3))
 	_chapter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_chapter.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_chapter.size_flags_vertical = Control.SIZE_FILL
@@ -337,7 +346,7 @@ func _build() -> void:
 	_caption.scroll_active = false
 	_caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_caption.add_theme_font_override("normal_font", UiStyle.font(UiStyle.FONT_CAPTION))
+	_caption.add_theme_font_override("normal_font", UiStyle.font(UiStyle.FONT_HUD_LIGHT))
 	_caption.add_theme_font_size_override("normal_font_size", UiStyle.SIZE_SUBTITLE)
 	_caption.add_theme_color_override("default_color", UiStyle.PLACARD_WHITE)
 	_caption.add_theme_constant_override("outline_size", UiStyle.CAPTION_OUTLINE_SIZE)

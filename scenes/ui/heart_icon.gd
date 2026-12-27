@@ -11,7 +11,8 @@ const REST_SCALE := 0.8
 
 var bpm: float = 70.0
 var color: Color = UiStyle.SENSOR_TEAL
-var _beat_s: float = 0.0
+## Fraction through this beat, also drives the monitor trace for the selected astronaut.
+var phase: float = 0.0
 
 
 func _init() -> void:
@@ -20,19 +21,17 @@ func _init() -> void:
 
 
 func _process(delta: float) -> void:
-	_beat_s += delta
-	var period_s: float = 60.0 / maxf(bpm, 1.0)
-	if _beat_s >= period_s:
-		_beat_s = fmod(_beat_s, period_s)
+	phase = fposmod(phase + delta * bpm / 60.0, 1.0)
 	queue_redraw()
 
 
 func _draw() -> void:
-	var swell: float = exp(-_beat_s / BEAT_SETTLE_S) * BEAT_SWELL
+	var beat_s: float = phase * 60.0 / maxf(1.0, bpm)
+	var swell: float = exp(-beat_s / BEAT_SETTLE_S) * BEAT_SWELL
 	var span: float = minf(size.x, size.y) * (REST_SCALE + swell)
 	var middle: Vector2 = size * 0.5
 	var lobe: float = span * 0.27
-	draw_circle(middle + Vector2(-lobe * 0.95, -lobe * 0.35), lobe, color)
-	draw_circle(middle + Vector2(lobe * 0.95, -lobe * 0.35), lobe, color)
+	draw_circle(middle + Vector2(-lobe * 0.95, -lobe * 0.35), lobe, color, true, -1.0, true)
+	draw_circle(middle + Vector2(lobe * 0.95, -lobe * 0.35), lobe, color, true, -1.0, true)
 	draw_colored_polygon(PackedVector2Array([middle + Vector2(-span * 0.5, -lobe * 0.15),
 		middle + Vector2(span * 0.5, -lobe * 0.15), middle + Vector2(0.0, span * 0.5)]), color)

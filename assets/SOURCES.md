@@ -1,7 +1,33 @@
 # Asset sources
 
-Every photo and recording here is NASA work and in the public domain. Nothing comes from the
-1995 film. Captions in `data/events.json` say only what the source captions support.
+The historical photographs and archival recordings below come from NASA. The soundtrack,
+illustrations and simulated hardware are separate game assets. No material from the film is used.
+
+## Simulator assets
+
+- [Earth, clouds, lunar imagery and elevation data](SPACE_SOURCES.md) credit the NASA products
+  used by the 3D renderer. The camera paths, spacecraft geometry and lighting are reconstructions.
+- `images/apollo_insignia.svg` uses the NASA mission emblem in the
+  [Wikimedia Commons vector version](https://commons.wikimedia.org/wiki/File:Apollo_13-insignia.svg)
+  by Peppeg. `ui/wordmark.svg` and the app icon were designed for this project.
+- The [Apollo 13 Flight Journal](https://www.apollojournals.org/afj/ap13fj/15day4-mailbox.html)
+  describes the bypass plug at GET 090:44:18 and 091:10:53. Houston mentioned a sock, and
+  the crew used towel cloth. The exercise builds one adapter.
+- Sound generated two original instrumental cues, `audio/earthrise.mp3` for the menu and debrief
+  and `audio/flight.mp3` for the hands-on tasks. The cabin fan loop in `audio/cabin.mp3`
+  and engine vibration in `audio/thrust.mp3` are also original Sound effects. The engine
+  sound represents vibration heard inside the cabin. The game synthesizes relay switches,
+  Quindar tones, a heartbeat, breathing, alarms and an impact thud.
+- [Title illustration](images/earthrise.png) was created with the built-in image generator.
+  It illustrates the mission and is separate from the 3D flight model.
+
+### Title illustration prompt
+
+```text
+Use case: historical-scene. Asset type: full bleed key art background for an original spaceflight simulator title screen. Create a breathtaking, photorealistic wide 16:9 2048x1152 space photograph, no typography. A magnificent historically faithful 1970 Apollo 13 spacecraft suspended over a raking sunlit lunar horizon, with a tiny blue and white half-lit Earth rising far behind it.
+Critical layout: the entire LEFT 47% is extremely dark empty negative space, deep black sky with very few pinprick stars, reserved for UI later. On the RIGHT half, one complete large gleaming docked Apollo spacecraft fills from x=51% to 92%, y=17% to 69%, framed beautifully and seen from the side in a three-quarter view. It points diagonally down to the left. Its single dark flared engine bell is at upper right, attached to a silver-white cylindrical service module with precise panel texture and a small US flag marking, silver mirror conical command module at its left end docked nose-to-nose to a spidery angular lunar module, its squat octagonal base wrapped in shimmering crinkled gold and black foil with folded legs at lower left. This is the real Apollo configuration in flight, no wings, no solar panels. The craft is the star. A small and distant jewel-blue Earth with white cloud swirls is about 4% frame width, near x=60%, y=23%, set apart in empty sky. The Moon's curved horizon arcs up from near the bottom left corner to 50% height at far right edge. The lunar surface in lower right has beautifully etched craters, long charcoal shadows, cool slate-grey ridges in relief, fading to black towards the left and bottom edges.
+Lighting: Near-black deep space, no nebulae. Brilliant hard warm sunlight from off-frame upper right glances across white and silver metal with dark cool reflective shadows, thin golden halation catching the edge of the ship. Crisp micro detail of a large-format 70mm photograph, rich blacks, epic scale, powerful feeling of solitude and danger, restrained fine film grain. Lifelike, tactile. No lettering, no titles, no UI, no borders, no illustration, no lens flare, no fire, no people, no extra vehicles.
+```
 
 ## Photos (`assets/images/`)
 

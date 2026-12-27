@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1848" height="224" viewBox="0 0 924 112">
+  <defs>
+    <linearGradient id="metal" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#fffef7"/>
+      <stop offset="1" stop-color="#dddcd5"/>
+    </linearGradient>
+  </defs>
+  <g fill="url(#metal)" fill-rule="evenodd">
+    <path d="M0 110 46 2h36l46 108H99L90 87H37l-9 23zm45-44h37L64 21z"/>
+    <path d="M141 110V2h78q34 0 34 34v8q0 34-34 34h-51v32zm27-54h45q13 0 13-13v-6q0-13-13-13h-45z"/>
+    <path d="M326 0C278 0 267 8 267 56s11 56 59 56 59-8 59-56S374 0 326 0zm0 23c29 0 32 2 32 33s-3 33-32 33-32-2-32-33 3-33 32-33z"/>
+    <path d="M405 2h27v85h65v23h-92zM514 2h27v85h65v23h-92z"/>
+    <path d="M676 0c-48 0-59 8-59 56s11 56 59 56 59-8 59-56S724 0 676 0zm0 23c29 0 32 2 32 33s-3 33-32 33-32-2-32-33 3-33 32-33z"/>
+  </g>
+  <g fill="#ff713e" transform="translate(39 0) scale(.958 1)">
+    <path d="M756 21 782 2h20v108h-26V34l-20 14z"/>
+    <path d="M821 34c0-27 9-34 50-34 42 0 48 8 48 30 0 14-3 20-15 24 13 3 18 8 18 25 0 28-11 33-51 33-43 0-51-7-51-35h26c0 11 2 14 25 14 21 0 25-1 25-13 0-11-4-13-17-13h-22V45h22c11 0 14-2 14-12 0-9-3-12-22-12-21 0-24 1-24 13z"/>
+  </g>
+</svg>

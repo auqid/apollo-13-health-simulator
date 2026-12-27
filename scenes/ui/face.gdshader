@@ -8,9 +8,24 @@ uniform float flush : hint_range(0.0, 1.0) = 0.0;
 uniform float tired : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 cold_color : source_color = vec3(0.616, 0.722, 0.851);
 uniform vec3 flush_color : source_color = vec3(1.0, 0.45, 0.36);
+varying vec4 modulation;
+
+void vertex() {
+	// Include the parent HUD or subtitle fade when drawing the processed photo.
+	modulation = COLOR;
+}
 
 void fragment() {
-	vec4 photo = texture(TEXTURE, UV);
+	// The 240x300 portraits have no mipmaps and can appear just 40 pixels wide.
+	// Filter across the screen pixel so hair and eyes stay still through a breath.
+	vec2 step_uv = fwidth(UV) / 3.0;
+	vec4 photo = vec4(0.0);
+	for (int y = -1; y <= 1; y++) {
+		for (int x = -1; x <= 1; x++) {
+			photo += texture(TEXTURE, UV + vec2(float(x), float(y)) * step_uv);
+		}
+	}
+	photo /= 9.0;
 	vec3 color = photo.rgb;
 	float luma = dot(color, vec3(0.299, 0.587, 0.114));
 	// Cold: the colour drains toward a cool blue.
@@ -23,5 +38,5 @@ void fragment() {
 	float face = 1.0 - smoothstep(0.12, 0.5, length((UV - vec2(0.5, 0.4)) * vec2(1.0, 0.8)));
 	float warm = dot(color, vec3(0.299, 0.587, 0.114)) * 1.5;
 	color = mix(color, warm * flush_color, flush * 0.7 * face);
-	COLOR = vec4(color, photo.a);
+	COLOR = vec4(color, photo.a) * modulation;
 }
