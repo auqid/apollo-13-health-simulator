@@ -1,16 +1,43 @@
-# Apollo 13: Crew Health Simulation
+# Apollo 13
 
-A 3D simulation of Apollo 13, from the oxygen tank explosion (GET 55:54) to splashdown, built in
-Godot 4. The presenter runs it on a shared screen, the room votes A or B in the meeting chat at five
-decision points, and a scorecard compares the crew's condition with what really happened in 1970.
-`SPEC.md` describes the game in full; `assets/SOURCES.md` lists where every photo and recording
-comes from.
+Fly the rescue from the oxygen tank explosion through splashdown. In the local build, open
+`build/macos/Apollo 13.app` on a Mac or `build/windows/Apollo13.exe` on Windows. The exported
+games run offline. For a fresh checkout, follow the Godot instructions below.
+
+## Play
+
+- **Crew challenge** goes straight into six hands-on tasks. Battery capacities, switch order,
+  the parts tray and flight disturbances vary between runs. Try to beat your best out of 600.
+- **Begin mission** follows the original transmissions, photographs and five decisions.
+  Fly the six tasks along the way. Decisions affect crew health, resources and the timeline.
+  Task scores reflect your own performance and appear separately in the debrief.
+- **Flight training** lets you practice one task. Select a row or press 1–6.
+- **Explore 3D** opens a free camera over the actual flight model. Drag to orbit, scroll
+  to zoom and double-click to reset. Use the arrows or 1–4 for preset views. Space toggles
+  the damaged panel. V and Esc return to the menu.
+- **Controls** lets a presenter switch off interactive crew tasks for a group vote.
+
+The game saves your best station and challenge scores locally in Godot’s
+`user://flight_records.cfg`. Skipped stations earn zero for the run.
+
+| Station | How to play |
+|---|---|
+| Power Aquarius | Turn off optional loads and split the required circuits between batteries. Click or drag the switches, or press a row number to cycle. Enter confirms and Backspace resets the switches. |
+| Return burn | Set 40% with the slider or up/down keys. Press Space to ignite. Follow the move to full thrust, then cut with Space at zero. |
+| Build the mailbox | Click, drag or use 1–6 to fit each part. Backspace undoes a step. |
+| Manual correction | Use WASD, arrows or the stick. Steer the dot on Earth into the ring. Use Space to ignite and cut. Small corrections work best. |
+| Restart Odyssey | Balance the larger set of entry circuits. Overloaded batteries trip more quickly here. |
+| Atmospheric entry | Start with Space. Use A/D, left/right or hold either half of the screen to bank. Keep the diamond in the teal band and aim to finish close to the target. |
+
+The burns, circuit loads and reentry guidance are simplified gameplay models. The history
+comparison uses the crew simulation described in [the spec](SPEC.md). See the
+[asset credits](assets/SOURCES.md) for imagery, recordings and the original game soundtrack.
 
 ## What you need
 
 - **Godot 4.7.2**, the standard version (not .NET). Older versions are on Godot's download archive,
   https://godotengine.org/download/archive/
-- **Windows export templates**, only on the machine that builds the `.exe`. Install them once from
+- **Godot export templates** for macOS or Windows on the build machine. Install them once from
   the editor: Editor > Manage Export Templates > Download and Install.
 
 ## macOS
@@ -29,14 +56,16 @@ godot --path .                                    # play the game
 godot -e --path .                                 # open the editor
 godot --headless --import --path .                # import new images or audio after a pull
 godot --headless --path . --quit                  # quick check: loads the project, reports script errors
-godot --headless --path . --script res://tests/run_tests.gd   # run the tests
+godot --headless --path . --script res://tests/run_tests.gd     # simulation tests
+godot --headless --path . --script res://tests/play_mission.gd  # playthrough and controls
 echo $?                                           # 0 means every test passed
 ```
 
-Build the Windows `.exe` (needs the export templates):
+Build either platform with the matching 4.7.2 templates.
 
 ```sh
-mkdir -p build/windows
+mkdir -p build/macos build/windows
+godot --headless --path . --export-release "macOS" "build/macos/Apollo 13.app"
 godot --headless --path . --export-release "Windows Desktop" build/windows/Apollo13.exe
 ```
 
@@ -92,12 +121,20 @@ double-click it. Godot isn't needed on that laptop.
 Apollo13.exe -- --autoplay
 ```
 
-## Presenter keys
+## Mission controls
+
+Drag to look around the cabin. Scroll to zoom and double-click to recenter. Click a portrait
+to focus a crew member. The in-flight buttons also control the camera, map, pause and skip.
+
 
 | Key | What it does |
 |---|---|
 | A / B | Enter the room's vote |
-| P | Pause or resume everything, to explain something |
+| P / Esc | Pause or resume |
+| C | Cycle cabin cameras during a coast |
+| Tab | Pause the coast to inspect the flight map, then return |
+| N | Fly to the next task or scene during a coast |
+| V | Open or close the spacecraft viewer from the menu |
 | Space or → | Next, or skip a scene; during a fast-forward it pauses, and while paused it carries on |
 | Enter | Show every scorecard row at once |
 | 1 / 2 / 3 | Focus Lovell / Swigert / Haise |
@@ -114,6 +151,7 @@ Add these after `--`, on either platform, for example `godot --path . -- --jump=
 
 | Option | What it does |
 |---|---|
+| `--presenter` | Run with the five votes and no crew tasks |
 | `--autoplay` | Plays itself with the 1970 calls and reveals the scorecard, for rehearsing or screen-recording a backup video |
 | `--autoplay=abaab` | The same, with your own picks, one letter per vote |
 | `--jump=e3_poll` | Start at a moment: `intro`, `e1_cutscene`, `e1_poll`, `e1_timeskip`, and so on to `e5_poll`, then `reentry`, `scorecard` |
@@ -130,9 +168,9 @@ Add these after `--`, on either platform, for example `godot --path . -- --jump=
 | Folder | What's in it |
 |---|---|
 | `data/events.json` | Events, captions, subtitles, poll text and option effects |
-| `sim/` | The crew health model and every tunable number (`sim/tuning.gd`); no scene code |
+| `sim/` | Crew health, tuning and interactive flight dynamics |
 | `game/` | The game state and the flow of the session, including the presenter keys |
 | `scenes/` | The cabin, the spacecraft and the outside shots, and the on-screen panels |
 | `fx/`, `audio/` | Screen effects, and the heartbeat, breathing and alarm sounds |
 | `assets/` | NASA photos, mission audio and fonts |
-| `tests/run_tests.gd` | The tests |
+| `tests/` | Simulation regression tests and a mouse/keyboard playthrough of the main scene |

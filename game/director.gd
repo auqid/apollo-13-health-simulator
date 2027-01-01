@@ -26,6 +26,27 @@ const FOCUS_ACTIONS: Dictionary = {
 	"focus_swigert": "swigert",
 	"focus_haise": "haise",
 }
+const PHASE_INSPECT := "inspect"
+const PHASE_TASK := "task"
+const PROCEDURES := [
+	["Power Aquarius","Route the emergency loads between two batteries."],
+	["Return burn","Control the engine and time your cutoff."],
+	["Build the mailbox","Fit a square CO2 filter to a round hose."],
+	["Manual correction","Hold Earth in the sight during a 14-second burn."],
+	["Restart Odyssey","Balance the capsule’s circuits for reentry."],
+	["Atmospheric entry","Bank Odyssey toward the recovery zone."],
+]
+var hands_on: bool = true
+var training: bool = false
+var challenge: bool = false
+var challenge_scores: Array[int] = []
+var best_run: int = 0
+var new_best: bool = false
+var record_file: String = "user://flight_records.cfg"
+var task_scores: Dictionary[int,int] = {}
+var records: Dictionary[int,int] = {}
+var flight_map: bool = false
+
 const PHASE_INTRO := "intro"
 const PHASE_CUTSCENE := "cutscene"
 const PHASE_POLL := "poll"
@@ -37,7 +58,7 @@ const PAUSED_NOTICE := "Paused. Press P or Space to continue"
 const RESTART_NOTICE := "Press R again to restart"
 const DECISION_KICKER := "Decision %d of %d"
 const SAME_AS_1970 := "Same call as 1970."
-const CALL_IN_1970 := "In 1970, the call was: %s."
+const CALL_IN_1970 := "In 1970, the crew chose “%s”."
 const SCORE_MATCHES := "You made the same call as 1970 on %d of %d decisions."
 
 var hud_visible: bool = true
@@ -108,7 +129,29 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Game.target_reached.connect(_on_target_reached)
 	Game.caption_requested.connect(_on_caption_requested)
+	_load_records()
 	_boot.call_deferred()
+
+
+func _load_records() -> void:
+	var saved := ConfigFile.new()
+	if record_file.is_empty() or saved.load(record_file) != OK:
+		return
+	best_run = clampi(int(saved.get_value("challenge","best",0)),0,PROCEDURES.size()*100)
+	for i in PROCEDURES.size():
+		if saved.has_section_key("tasks",str(i)):
+			records[i] = clampi(int(saved.get_value("tasks",str(i))),0,100)
+
+
+func _save_records() -> void:
+	if record_file.is_empty():
+		return
+	var saved := ConfigFile.new()
+	saved.set_value("challenge","best",best_run)
+	for i in records:
+		saved.set_value("tasks",str(i),records[i])
+	if saved.save(record_file) != OK:
+		push_warning("Could not save flight records on this device.")
 
 
 func _process(delta: float) -> void:
@@ -126,7 +169,7 @@ func _process(delta: float) -> void:
 			_intro_audio_s -= delta
 			if _intro_audio_s < 0.0:
 				_play_clip(str(Game.events["intro"].get("audio", "")))
-		if _card_left_s <= 0.0:
+		if _card_left_s <= 0.0 and not _autoplay.is_empty():
 			skip()
 	elif phase == PHASE_CUTSCENE:
 		_run_cutscene(delta)
@@ -152,7 +195,49 @@ func _unhandled_input(event: InputEvent) -> void:
 	var handled: bool = true
 	var paused: bool = get_tree().paused
 	var enter: bool = event is InputEventKey and (event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER)
-	if event.is_action_pressed("pause_game"):
+	var escape: bool = event is InputEventKey and event.keycode == KEY_ESCAPE
+	var stage := _stage()
+	if not paused and event is InputEventKey and phase == PHASE_INSPECT:
+		match event.keycode:
+			KEY_LEFT: stage.task.step(-1)
+			KEY_RIGHT: stage.task.step(1)
+			KEY_SPACE: stage.task.toggle_panel()
+			KEY_1, KEY_2, KEY_3, KEY_4: stage.task.focus(event.keycode-KEY_1)
+			KEY_ESCAPE, KEY_V: stage.task.finish()
+			_:
+				stage = null
+		if stage != null:
+			get_viewport().set_input_as_handled()
+			return
+	if event is InputEventKey and not paused and phase == PHASE_INTRO and event.keycode == KEY_V:
+		inspect_ship()
+		get_viewport().set_input_as_handled()
+		return
+	if phase == PHASE_INTRO and not paused and stage != null and stage.launch != null and stage.launch.page == "training":
+		if event is InputEventKey and event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6]:
+			practice(event.keycode-KEY_1)
+			get_viewport().set_input_as_handled()
+			return
+	if phase == PHASE_TASK and not paused and stage != null and stage.task != null:
+		if event is InputEventKey and event.keycode in [KEY_SPACE,KEY_ENTER,KEY_KP_ENTER] and stage.task.has_method("activate"):
+			stage.task.activate()
+			get_viewport().set_input_as_handled()
+			return
+		if event is InputEventKey and event.keycode in [KEY_UP,KEY_RIGHT,KEY_LEFT,KEY_DOWN,KEY_W,KEY_A,KEY_S,KEY_D]:
+			return
+	if event is InputEventKey and event.keycode == KEY_TAB and phase == PHASE_TIMESKIP:
+		toggle_flight_map()
+	elif flight_map and (escape or event.is_action_pressed("advance") or event.is_action_pressed("pause_game")):
+		toggle_flight_map()
+	elif escape and debug_visible:
+		set_debug_visible(false)
+	elif escape and phase == PHASE_INTRO and not paused and stage != null and stage.launch != null:
+		stage.launch.show_page("title")
+	elif event is InputEventKey and event.keycode == KEY_N and not paused:
+		skip_coast()
+	elif event.is_action_pressed("cycle_camera") and not paused:
+		cycle_camera()
+	elif escape or event.is_action_pressed("pause_game"):
 		toggle_pause()
 	elif event.is_action_pressed("advance"):
 		if paused:
@@ -162,7 +247,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif paused and (enter or event.is_action_pressed("choose_a") or event.is_action_pressed("choose_b")):
 		pass
 	elif enter:
-		if phase == PHASE_SCORECARD:
+		if phase == PHASE_INTRO:
+			skip()
+		elif phase == PHASE_SCORECARD:
 			_reveal_scorecard(true)
 	elif event.is_action_pressed("choose_a"):
 		choose("a")
@@ -191,12 +278,23 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+func cycle_camera() -> void:
+	var cabin := _cabin_node()
+	if phase != PHASE_TIMESKIP or cabin == null or not cabin.visible:
+		return
+	var presets: PackedStringArray = cabin.preset_names()
+	var index: int = (presets.find(cabin.camera.preset)+1) % presets.size()
+	cabin.camera_go_to(presets[index])
+	notice_requested.emit(cabin.preset_title(presets[index]), 1.8)
+
+
 func set_debug_visible(value: bool) -> void:
 	debug_visible = value
 	debug_visibility_changed.emit(debug_visible)
 
 
 func restart_now() -> void:
+	_autoplay = ""
 	_restart_armed_until_ms = 0
 	set_paused(false)
 	notice_requested.emit("", 0.0)
@@ -235,6 +333,10 @@ func flow_states() -> Array:
 
 
 func start_session() -> void:
+	task_scores.clear()
+	training = false
+	challenge = false
+	challenge_scores.clear()
 	_clear_reentry_presentation()
 	Game.clear_plan()
 	Game.pause()
@@ -262,8 +364,15 @@ func _show_intro_card() -> void:
 ## skips the reentry. While paused, Space carries on instead (see _unhandled_input).
 func skip() -> void:
 	match phase:
+		PHASE_TASK:
+			if _stage() != null and _stage().task != null and _stage().task.has_method("activate"):
+				_stage().task.activate()
 		PHASE_INTRO:
-			_begin_cutscene()
+			var stage := _stage()
+			if stage != null and stage.launch != null and stage.launch.page == "results":
+				start_challenge()
+			else:
+				_begin_cutscene()
 		PHASE_CUTSCENE:
 			_end_cutscene()
 		PHASE_HOLD:
@@ -285,7 +394,7 @@ func skip() -> void:
 
 ## A or B during a poll. Anywhere else, the key is accepted and does nothing.
 func choose(option_key: String) -> void:
-	if phase != PHASE_POLL:
+	if phase != PHASE_POLL or get_tree().paused:
 		return
 	var event: Dictionary = _current_event()
 	if Timeline.find_option(event, option_key).is_empty():
@@ -327,6 +436,167 @@ func finish_choice_hold() -> void:
 	if phase != PHASE_HOLD:
 		return
 	_hold_left_s = 0.0
+	if event_index != 3 and _tasks_enabled():
+		_start_task(event_index)
+		return
+	_after_task()
+
+
+func _tasks_enabled() -> bool:
+	return hands_on and _autoplay.is_empty() and _stage() != null
+
+
+func practice(index: int) -> void:
+	if index < 0 or index >= PROCEDURES.size() or phase != PHASE_INTRO:
+		return
+	training = true
+	_start_task(index)
+
+
+func inspect_ship() -> void:
+	if phase != PHASE_INTRO or _stage() == null:
+		return
+	var page: String = _stage().launch.page
+	_hide_cutscene()
+	phase = PHASE_INSPECT
+	_hud().set_cinematic(true)
+	_cabin_node().set_presented(false)
+	_stage().inspect_ship(_leave_inspection.bind(page))
+
+
+func _leave_inspection(page: String) -> void:
+	_stage().close_task()
+	_hide_space()
+	phase = PHASE_INTRO
+	_intro_audio_s = -1
+	_set_cinematic(false)
+	_show_intro_card()
+	_stage().launch.show_page(page)
+
+
+func start_challenge() -> void:
+	if phase != PHASE_INTRO or _stage() == null:
+		return
+	challenge_scores.clear()
+	new_best = false
+	challenge = true
+	_start_task(0)
+
+
+func challenge_total() -> int:
+	var total: int = 0
+	for points in challenge_scores:
+		total += maxi(points,0)
+	return total
+
+
+func _start_task(index: int) -> void:
+	Game.pause()
+	phase = PHASE_TASK
+	_hide_cutscene()
+	_set_cinematic(false)
+	if _hud() != null:
+		_hud().set_cinematic(true)
+	var bio := _bio()
+	if bio != null:
+		bio.silence_alarm()
+	_stage().show_task(index,_task_finished.bind(index),challenge_total() if challenge else -1,training)
+
+
+func _task_finished(score: int, index: int) -> void:
+	if phase != PHASE_TASK:
+		return
+	_stage().close_task()
+	if score > records.get(index,-1):
+		records[index] = score
+		_save_records()
+	if challenge:
+		challenge_scores.append(score)
+		if index+1 < PROCEDURES.size():
+			_start_task(index+1)
+			return
+		challenge = false
+		new_best = challenge_total() > best_run
+		if new_best:
+			best_run = challenge_total()
+			_save_records()
+		phase = PHASE_INTRO
+		_intro_audio_s = -1
+		_show_intro_card()
+		_stage().launch.show_page("results")
+		return
+	if training:
+		training = false
+		phase = PHASE_INTRO
+		_intro_audio_s = -1
+		_show_intro_card()
+		_stage().launch.show_page("training")
+		if score >= 0:
+			notice_requested.emit("Flight score   %d / 100" % score,2.0)
+		return
+	task_scores[index] = score
+	if index == 5:
+		phase = PHASE_REENTRY
+		_reentry_holding = false
+		_reentry_beat = ""
+		_set_cinematic(true,"Reentry")
+		_cutscene().show_heart_rate(true)
+		_finish_plasma()
+		return
+	_apply_event_view()
+	if index == 3:
+		phase = PHASE_TIMESKIP
+		_set_cinematic(false)
+		_set_spotlight(str(_current_event().get("watch","")))
+		Game.set_rate(_clock_rate())
+		Game.play(_clock_target)
+	else:
+		_after_task()
+
+
+func skip_coast() -> void:
+	if phase != PHASE_TIMESKIP or get_tree().paused:
+		return
+	if event_index == 3 and _caption_index == 0 and _tasks_enabled():
+		_clock_hold_s = 0.0
+		_held_clip = {}
+		_resume_after_hold = false
+		_caption_index = 1
+		Game.seek(float(Tuning.BURNS[2].get("get")))
+		_start_task(3)
+	else:
+		complete_clock()
+
+
+func toggle_flight_map() -> void:
+	if flight_map:
+		_close_flight_map()
+		return
+	if phase != PHASE_TIMESKIP or get_tree().paused or _map_left_s > 0.0 or _space_preview != "":
+		return
+	flight_map = true
+	_present_map(Game.state.time.current_get,Game.state.time.splashdown_get,_clock_target,"Next decision")
+	var space := _exterior()
+	if space != null:
+		space.reveal_path()
+	if _hud() != null:
+		_hud().hide()
+	if _cutscene() != null:
+		_cutscene().hide()
+	get_tree().paused = true
+
+
+func _close_flight_map() -> void:
+	flight_map = false
+	_hide_space()
+	if _hud() != null:
+		_hud().visible = hud_visible
+	if _cutscene() != null:
+		_cutscene().show()
+	get_tree().paused = false
+
+
+func _after_task() -> void:
 	if _current_event()["id"] == "e5":
 		_begin_reentry()
 	elif _choice_has_reveal():
@@ -354,6 +624,8 @@ func complete_clock() -> void:
 
 
 func jump_to_state(state_id: String) -> void:
+	training = false
+	challenge = false
 	set_paused(false)
 	_clear_reentry_presentation()
 	Game.pause()
@@ -396,6 +668,7 @@ func jump_to_state(state_id: String) -> void:
 
 
 func _begin_cutscene() -> void:
+	_hide_cutscene()
 	var events: Array = Timeline.event_list(Game.events)
 	var event: Dictionary = events[event_index]
 	var at_get: float = _event_get(event)
@@ -440,6 +713,9 @@ func _begin_poll() -> void:
 
 func _show_poll() -> void:
 	phase = PHASE_POLL
+	var hud := _hud()
+	if hud != null:
+		hud.set_cinematic(true)
 	var event: Dictionary = _current_event()
 	var card := _stage()
 	if card != null:
@@ -681,6 +957,9 @@ func _begin_recovery() -> void:
 
 
 func _start_plasma() -> void:
+	if _tasks_enabled():
+		_start_task(5)
+		return
 	var bio := _bio()
 	if bio != null:
 		bio.stop_voice()
@@ -806,6 +1085,10 @@ func _blackout_rate() -> float:
 
 
 func _clear_reentry_presentation() -> void:
+	if _stage() != null:
+		_stage().close_task()
+	if flight_map:
+		_close_flight_map()
 	_radio_blackout = false
 	_reentry_holding = false
 	_reentry_beat = ""
@@ -1473,6 +1756,9 @@ func _run_timeskip_captions(delta: float) -> void:
 	if Game.state.time.current_get + Timeline.EPSILON_H < float(caption.get("get", INF)):
 		return
 	_caption_index += 1
+	if event_index == 3 and _caption_index == 1 and _tasks_enabled():
+		_start_task(3)
+		return
 	_caption_base = str(caption.get("text", ""))
 	_start_cues([])
 	var hold_s: float = maxf(float(caption.get("silence_s", 0.0)), float(caption.get("read_s", 0.0)))
@@ -1619,7 +1905,9 @@ func _apply_command_line() -> void:
 	var cabin := get_tree().get_first_node_in_group("cabin")
 	var effects := get_tree().get_first_node_in_group("effects")
 	for arg: String in OS.get_cmdline_user_args():
-		if arg == "--debug":
+		if arg == "--presenter":
+			hands_on = false
+		elif arg == "--debug":
 			set_debug_visible(true)
 		elif arg == "--no-hud":
 			hud_visible = false

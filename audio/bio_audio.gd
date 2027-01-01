@@ -21,6 +21,9 @@ var _duck: float = 0.0
 var _heart: AudioStreamPlayer
 var _breath: AudioStreamPlayer
 var _alarm: AudioStreamPlayer
+var _switch: AudioStreamPlayer
+var _click: AudioStreamWAV
+var _trip: AudioStreamWAV
 var _voice: AudioStreamPlayer
 var _beep: AudioStreamPlayer
 var _quindar_open: AudioStreamWAV
@@ -44,6 +47,10 @@ func _ready() -> void:
 	_heart = _tone_player(AudioMix.BUS_BIO)
 	_breath = _tone_player(AudioMix.BUS_BIO)
 	_alarm = _tone_player(AudioMix.BUS_ALARM)
+	_switch = AudioStreamPlayer.new()
+	add_child(_switch)
+	_click = preload("res://audio/relay.gd").sample(false)
+	_trip = preload("res://audio/relay.gd").sample(true)
 	_voice = AudioStreamPlayer.new()
 	_voice.bus = AudioMix.BUS_VOICE
 	add_child(_voice)
@@ -56,9 +63,18 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	for player in [_heart, _breath, _alarm, _voice, _beep]:
+	for player in [_heart, _breath, _alarm, _voice, _beep, _switch]:
 		if player != null:
 			player.stop()
+
+
+func relay(rejected: bool = false, pitch: float = 1.4) -> void:
+	if radio_blackout:
+		return
+	_switch.stream = _trip if rejected else _click
+	_switch.pitch_scale = 0.8 if rejected else pitch
+	_switch.volume_db = -13.0 if pitch<1.3 or rejected else -21.0
+	_switch.play()
 
 
 func toggle_mute() -> bool:
@@ -338,3 +354,7 @@ func _wav_from(bytes: PackedByteArray, rate: int) -> AudioStreamWAV:
 	wav.stereo = false
 	wav.data = bytes
 	return wav
+
+
+func voice_playing() -> bool:
+	return _voice != null and _voice.playing

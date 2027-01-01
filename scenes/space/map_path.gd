@@ -4,23 +4,27 @@ extends RefCounted
 ## After the far side, a faster splashdown simply shortens the trip back.
 
 const EARTH := Vector2(-10.0, 0.0)
-const MOON := Vector2(8.0, 1.0)
-const FAR_SIDE := Vector2(12.6, 2.2)
+const MOON := Vector2(8.0, 0.0)
+const FAR_SIDE := Vector2(11.7, 0.0)
 ## Loss of signal behind the Moon, about 77:08.
 const FAR_SIDE_GET := 77.133333
 
 static var _outbound: PackedVector2Array = PackedVector2Array([
 	EARTH,
-	Vector2(-2.0, 0.35),
-	Vector2(5.5, 0.7),
-	Vector2(9.2, 1.5),
+	Vector2(-5.6, -2.9),
+	Vector2(-1.0, -2.2),
+	Vector2(5.5, 2.7),
+	Vector2(8.1, 3.35),
+	Vector2(10.75, 2.25),
 	FAR_SIDE,
 ])
 static var _return: PackedVector2Array = PackedVector2Array([
 	FAR_SIDE,
-	Vector2(10.5, -1.6),
-	Vector2(5.0, -1.1),
-	Vector2(-2.0, -0.35),
+	Vector2(10.75, -2.25),
+	Vector2(8.1, -3.35),
+	Vector2(5.5, -2.7),
+	Vector2(-1.0, 2.2),
+	Vector2(-5.6, 2.9),
 	EARTH,
 ])
 
